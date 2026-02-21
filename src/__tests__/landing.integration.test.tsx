@@ -73,16 +73,16 @@ describe('Landing Page Integration', () => {
 
   it('should wrap carousel to first testimonial when clicking next on the last one', () => {
     render(<App />);
+    const firstContent = screen.getByTestId('active-testimonial').textContent;
     const testimonials = screen.getAllByTestId('testimonial-card');
     const nextButton = screen.getByRole('button', { name: /next/i });
 
-    // Click next enough times to cycle past the last testimonial
+    // Click next enough times to cycle through all and wrap around
     for (let i = 0; i < testimonials.length; i++) {
       fireEvent.click(nextButton);
     }
 
     // Should wrap back to the first testimonial
-    const activeTestimonial = screen.getByTestId('active-testimonial');
-    expect(activeTestimonial).toBeInTheDocument();
+    expect(screen.getByTestId('active-testimonial').textContent).toBe(firstContent);
   });
 });
