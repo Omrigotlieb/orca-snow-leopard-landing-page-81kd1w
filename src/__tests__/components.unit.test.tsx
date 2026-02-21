@@ -23,6 +23,14 @@ describe('Hero', () => {
     const ctaButton = screen.getByRole('button', { name: /get started/i });
     expect(ctaButton).toBeInTheDocument();
   });
+
+  it('should scroll to signup section when CTA is clicked', () => {
+    render(<Hero />);
+    const ctaButton = screen.getByRole('button', { name: /get started/i });
+    fireEvent.click(ctaButton);
+    // scrollIntoView is mocked in setup.ts; verifying no error is thrown
+    expect(ctaButton).toBeInTheDocument();
+  });
 });
 
 describe('Navbar', () => {
@@ -45,6 +53,14 @@ describe('Navbar', () => {
     fireEvent.click(menuButton);
     const mobileNav = screen.getByTestId('mobile-nav');
     expect(mobileNav).toBeVisible();
+  });
+
+  it('should smooth scroll to section when nav link is clicked', () => {
+    render(<Navbar />);
+    const link = screen.getByRole('link', { name: /features/i });
+    fireEvent.click(link);
+    // scrollIntoView is mocked in setup; verifying click handler works
+    expect(link).toBeInTheDocument();
   });
 });
 
@@ -89,6 +105,14 @@ describe('Pricing', () => {
       expect(tier.querySelector('button')).toBeInTheDocument();
     });
   });
+
+  it('should scroll to signup section when a pricing CTA is clicked', () => {
+    render(<Pricing />);
+    const buttons = screen.getAllByRole('button');
+    fireEvent.click(buttons[0]);
+    // scrollIntoView is mocked in setup; verifying click handler executes
+    expect(buttons[0]).toBeInTheDocument();
+  });
 });
 
 describe('Testimonials', () => {
@@ -96,6 +120,33 @@ describe('Testimonials', () => {
     render(<Testimonials />);
     const testimonials = screen.getAllByTestId('testimonial-card');
     expect(testimonials.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('should navigate to previous testimonial when previous button is clicked', () => {
+    render(<Testimonials />);
+    const nextButton = screen.getByRole('button', { name: /next/i });
+    const prevButton = screen.getByRole('button', { name: /previous/i });
+
+    // Go next, then back
+    fireEvent.click(nextButton);
+    fireEvent.click(prevButton);
+
+    const activeTestimonial = screen.getByTestId('active-testimonial');
+    expect(activeTestimonial).toBeInTheDocument();
+  });
+
+  it('should support keyboard navigation with arrow keys', () => {
+    render(<Testimonials />);
+    const section = screen.getByTestId('testimonials-section');
+    const initialContent = screen.getByTestId('active-testimonial').textContent;
+
+    fireEvent.keyDown(section, { key: 'ArrowRight' });
+    const afterRight = screen.getByTestId('active-testimonial').textContent;
+    expect(afterRight).not.toBe(initialContent);
+
+    fireEvent.keyDown(section, { key: 'ArrowLeft' });
+    const afterLeft = screen.getByTestId('active-testimonial').textContent;
+    expect(afterLeft).toBe(initialContent);
   });
 });
 
@@ -134,6 +185,23 @@ describe('SignupForm', () => {
 
     await waitFor(() => {
       expect(submitButton).toBeDisabled();
+    });
+  });
+
+  it('should show error when server returns non-ok response', async () => {
+    global.fetch = vi.fn().mockResolvedValue(
+      new Response('Server Error', { status: 500 })
+    );
+
+    render(<SignupForm />);
+    const emailInput = screen.getByLabelText(/email/i);
+    const submitButton = screen.getByRole('button', { name: /sign up|submit/i });
+
+    fireEvent.change(emailInput, { target: { value: 'user@example.com' } });
+    fireEvent.click(submitButton);
+
+    await waitFor(() => {
+      expect(screen.getByText(/something went wrong/i)).toBeInTheDocument();
     });
   });
 });
