@@ -1,0 +1,22 @@
+{
+  "taskId": "jn7ejesn6dar6cm8tq6m7dcj3s81kd1w",
+  "timestamp": 1771683212550,
+  "results": {
+    "passed": 0,
+    "failed": 6,
+    "skipped": 0,
+    "total": 6,
+    "duration": 0,
+    "testFiles": [
+      "src/__tests__/components.unit.test.tsx",
+      "src/__tests__/landing.integration.test.tsx",
+      "src/__tests__/landing.integration.test.tsx",
+      "src/__tests__/landing.integration.test.tsx",
+      "src/__tests__/landing.integration.test.tsx",
+      "src/__tests__/landing.integration.test.tsx",
+      "src/__tests__/landing.integration.test.tsx"
+    ],
+    "failedTests": [],
+    "success": false
+  }
+}
